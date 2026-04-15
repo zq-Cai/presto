@@ -9,7 +9,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   tseslint.configs.recommended,
-  { ignores: ["dist", "src/__test__", "**/*config.js"] },
+  { ignores: ["dist", "src/__test__", "**/*config.js", "cypress/**"] },
   {
     files: ["**/*.{js,jsx,ts,tsx}"],
     languageOptions: {
@@ -33,11 +33,13 @@ export default defineConfig(
       ...react.configs["jsx-runtime"].rules,
       ...reactHooks.configs.recommended.rules,
       "@typescript-eslint/no-explicit-any": "error",
-      "react-hooks/exhaustive-deps": "off",
-      "no-unused-vars": ["error", { 
+      "@typescript-eslint/no-unused-vars": ["error", {
         "argsIgnorePattern": "^_",
-        "caughtErrorsIgnorePattern": "^_"
+        "caughtErrorsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_"
       }],
+      "react-hooks/exhaustive-deps": "off",
+      "no-unused-vars": "off",
       "react/jsx-no-target-blank": ["error", { enforceDynamicLinks: "always" }],
       "react-refresh/only-export-components": [
         "error",
