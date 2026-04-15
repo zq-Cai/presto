@@ -43,3 +43,38 @@ export interface ImageElement extends BaseElement {
   src: string;
   alt: string;
 }
+
+export interface VideoElement extends BaseElement {
+  type: 'video';
+  url: string;
+  autoPlay: boolean;
+}
+
+export interface CodeElement extends BaseElement {
+  type: 'code';
+  content: string;
+  fontSize: number;
+  language: 'c' | 'python' | 'javascript';
+}
+
+export type SlideElement = TextElement | ImageElement | VideoElement | CodeElement;
+
+export interface Slide {
+  id: string;
+  background: BackgroundDef | null;
+  elements: SlideElement[];
+}
+
+export interface Presentation {
+  id: string;
+  name: string;
+  description: string;
+  thumbnail: string | null;
+  defaultBackground: BackgroundDef;
+  slides: Slide[];
+  createdAt: number;
+}
+
+export interface PrestoStore {
+  presentations: Record<string, Presentation>;
+}
