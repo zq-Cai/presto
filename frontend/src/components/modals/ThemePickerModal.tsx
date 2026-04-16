@@ -100,3 +100,116 @@ const ThemePickerModal = ({
   const handleDefGradDirChange = (e: SelectChangeEvent): void => {
     setDefGradDir(e.target.value as 'to right' | 'to bottom' | 'to bottom right');
   };
+
+  const renderBgControls = (
+    type: BgType,
+    solid: string, setSolid: (v: string) => void,
+    gradFrom: string, setGradFrom: (v: string) => void,
+    gradTo: string, setGradTo: (v: string) => void,
+    gradDir: string,
+    onGradDirChange: (e: SelectChangeEvent) => void,
+    image: string, setImage: (v: string) => void,
+  ): React.ReactElement => (
+    <Box sx={{ mt: 1 }}>
+      {type === 'solid' && (
+        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+          <TextField label="Colour" value={solid}
+            onChange={(e) => setSolid(e.target.value)} size="small"
+            inputProps={{ 'aria-label': 'Background colour' }} />
+          <input type="color" value={solid} onChange={(e) => setSolid(e.target.value)}
+            aria-label="Background colour picker"
+            style={{ width: 40, height: 40, cursor: 'pointer', border: 'none' }} />
+        </Box>
+      )}
+      {type === 'gradient' && (
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+          <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+            <TextField label="From" value={gradFrom}
+              onChange={(e) => setGradFrom(e.target.value)} size="small"
+              inputProps={{ 'aria-label': 'Gradient from colour' }} />
+            <input type="color" value={gradFrom} onChange={(e) => setGradFrom(e.target.value)}
+              aria-label="Gradient from colour picker"
+              style={{ width: 40, height: 40, cursor: 'pointer', border: 'none' }} />
+            <TextField label="To" value={gradTo}
+              onChange={(e) => setGradTo(e.target.value)} size="small"
+              inputProps={{ 'aria-label': 'Gradient to colour' }} />
+            <input type="color" value={gradTo} onChange={(e) => setGradTo(e.target.value)}
+              aria-label="Gradient to colour picker"
+              style={{ width: 40, height: 40, cursor: 'pointer', border: 'none' }} />
+          </Box>
+          <FormControl size="small" sx={{ maxWidth: 200 }}>
+            <InputLabel id="grad-dir-label">Direction</InputLabel>
+            <Select labelId="grad-dir-label" value={gradDir} label="Direction"
+              onChange={onGradDirChange}>
+              <MenuItem value="to right">Left → Right</MenuItem>
+              <MenuItem value="to bottom">Top → Bottom</MenuItem>
+              <MenuItem value="to bottom right">Diagonal</MenuItem>
+            </Select>
+          </FormControl>
+        </Box>
+      )}
+      {type === 'image' && (
+        <TextField label="Image URL" value={image}
+          onChange={(e) => setImage(e.target.value)} fullWidth size="small"
+          inputProps={{ 'aria-label': 'Background image URL' }} />
+      )}
+    </Box>
+  );
+
+  return (
+    <Dialog open onClose={onClose} fullWidth maxWidth="sm">
+      <DialogTitle>Theme & Background</DialogTitle>
+      <DialogContent>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, mt: 1 }}>
+          <Box>
+            <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
+              This Slide&apos;s Background
+            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
+              <Button variant={useCustomSlide ? 'contained' : 'outlined'} size="small"
+                onClick={() => setUseCustomSlide(true)}>Custom</Button>
+              <Button variant={!useCustomSlide ? 'contained' : 'outlined'} size="small"
+                onClick={() => setUseCustomSlide(false)}>Use Default</Button>
+            </Box>
+            {useCustomSlide && (
+              <>
+                <ToggleButtonGroup value={slideType} exclusive onChange={handleSlideTypeChange} size="small">
+                  <ToggleButton value="solid">Solid</ToggleButton>
+                  <ToggleButton value="gradient">Gradient</ToggleButton>
+                  <ToggleButton value="image">Image</ToggleButton>
+                </ToggleButtonGroup>
+                {renderBgControls(
+                  slideType, slideSolid, setSlideSolid,
+                  slideGradFrom, setSlideGradFrom, slideGradTo, setSlideGradTo,
+                  slideGradDir, handleSlideGradDirChange, slideImage, setSlideImage,
+                )}
+              </>
+            )}
+          </Box>
+
+          <Box>
+            <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
+              Default Background (all slides)
+            </Typography>
+            <ToggleButtonGroup value={defType} exclusive onChange={handleDefTypeChange} size="small">
+              <ToggleButton value="solid">Solid</ToggleButton>
+              <ToggleButton value="gradient">Gradient</ToggleButton>
+              <ToggleButton value="image">Image</ToggleButton>
+            </ToggleButtonGroup>
+            {renderBgControls(
+              defType, defSolid, setDefSolid,
+              defGradFrom, setDefGradFrom, defGradTo, setDefGradTo,
+              defGradDir, handleDefGradDirChange, defImage, setDefImage,
+            )}
+          </Box>
+        </Box>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={handleSave} variant="contained">Save</Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
+export default ThemePickerModal;
