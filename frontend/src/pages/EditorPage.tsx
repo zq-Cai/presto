@@ -541,3 +541,27 @@ const EditorPage = (): React.ReactElement => {
           onSave={(elId, updates) => wrapAsync(() => handleEditCodeSave(elId, updates))}
         />
       )}
+      {themeOpen && (
+        <ThemePickerModal
+          key={`theme-${currentSlide.id}`}
+          currentSlideBackground={currentSlide.background}
+          defaultBackground={defaultBg}
+          onClose={() => setThemeOpen(false)}
+          onSaveSlide={(bg) => wrapAsync(() => handleSaveTheme(bg, presentation.defaultBackground ?? DEFAULT_BACKGROUND))}
+          onSaveDefault={(bg) => wrapAsync(() => handleSaveTheme(currentSlide.background, bg))}
+        />
+      )}
+
+      <SlideControlPanel
+        open={slidePanelOpen}
+        slides={slides}
+        currentSlideIndex={slideIndex}
+        defaultBackground={defaultBg}
+        onClose={() => setSlidePanelOpen(false)}
+        onNavigate={goToSlide}
+      />
+    </Box>
+  );
+};
+
+export default EditorPage;
