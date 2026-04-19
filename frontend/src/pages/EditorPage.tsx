@@ -427,3 +427,117 @@ const EditorPage = (): React.ReactElement => {
                 onDeleteElement={(elId) => wrapAsync(() => handleDeleteElement(elId))}
               />
             </Box>
+            {slides.length > 1 && (
+              <IconButton
+                onClick={handleNext}
+                disabled={slideIndex === slides.length - 1}
+                aria-label="Next slide"
+                data-testid="next-slide-btn"
+                sx={{
+                  position: 'absolute', right: -8, zIndex: 10,
+                  bgcolor: 'white', '&:hover': { bgcolor: 'grey.100' },
+                  '&.Mui-disabled': { bgcolor: 'grey.300', opacity: 0.5 },
+                }}
+              >
+                <ArrowForwardIosIcon />
+              </IconButton>
+            )}
+          </Box>
+
+          <Typography variant="caption" sx={{ color: 'grey.400', textAlign: 'center', mt: 1 }}>
+            Slide {slideIndex + 1} of {slides.length}
+          </Typography>
+        </Box>
+      </Box>
+
+      {/* Modals */}
+      <ConfirmDialog
+        open={deletePresentationOpen}
+        message="This will permanently delete the presentation and all its slides."
+        onConfirm={() => {
+          setDeletePresentationOpen(false);
+          wrapAsync(handleDeletePresentation);
+        }}
+        onCancel={() => setDeletePresentationOpen(false)}
+      />
+
+      <ConfirmDialog
+        open={deleteSlideOpen}
+        message="This will permanently delete the current slide."
+        onConfirm={() => {
+          setDeleteSlideOpen(false);
+          wrapAsync(handleDeleteSlide);
+        }}
+        onCancel={() => setDeleteSlideOpen(false)}
+      />
+
+      {editTitleOpen && (
+        <EditTitleModal
+          key={`title-${presentation.id}`}
+          currentTitle={presentation.name}
+          onClose={() => setEditTitleOpen(false)}
+          onSave={(t) => wrapAsync(() => handleEditTitle(t))}
+        />
+      )}
+
+      {editThumbnailOpen && (
+        <EditThumbnailModal
+          key={`thumb-${presentation.id}`}
+          onClose={() => setEditThumbnailOpen(false)}
+          onSave={(thumb) => wrapAsync(() => handleEditThumbnail(thumb))}
+        />
+      )}
+
+      <AddTextElementModal
+        open={addTextOpen}
+        onClose={() => setAddTextOpen(false)}
+        onAdd={(v) => wrapAsync(() => handleAddText(v))}
+      />
+      <AddImageElementModal
+        open={addImageOpen}
+        onClose={() => setAddImageOpen(false)}
+        onAdd={(v) => wrapAsync(() => handleAddImage(v))}
+      />
+      <AddVideoElementModal
+        open={addVideoOpen}
+        onClose={() => setAddVideoOpen(false)}
+        onAdd={(v) => wrapAsync(() => handleAddVideo(v))}
+      />
+      <AddCodeElementModal
+        open={addCodeOpen}
+        onClose={() => setAddCodeOpen(false)}
+        onAdd={(v) => wrapAsync(() => handleAddCode(v))}
+      />
+
+      {editingElement?.type === 'text' && (
+        <EditTextElementModal
+          key={editingElement.id}
+          element={editingElement}
+          onClose={() => setEditingElement(null)}
+          onSave={(elId, updates) => wrapAsync(() => handleEditTextSave(elId, updates))}
+        />
+      )}
+      {editingElement?.type === 'image' && (
+        <EditImageElementModal
+          key={editingElement.id}
+          element={editingElement}
+          onClose={() => setEditingElement(null)}
+          onSave={(elId, updates) => wrapAsync(() => handleEditImageSave(elId, updates))}
+        />
+      )}
+      {editingElement?.type === 'video' && (
+        <EditVideoElementModal
+          key={editingElement.id}
+          element={editingElement}
+          onClose={() => setEditingElement(null)}
+          onSave={(elId, updates) => wrapAsync(() => handleEditVideoSave(elId, updates))}
+        />
+      )}
+      {editingElement?.type === 'code' && (
+        <EditCodeElementModal
+          key={editingElement.id}
+          element={editingElement}
+          onClose={() => setEditingElement(null)}
+          onSave={(elId, updates) => wrapAsync(() => handleEditCodeSave(elId, updates))}
+        />
+      )}
