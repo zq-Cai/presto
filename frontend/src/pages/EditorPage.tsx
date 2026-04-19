@@ -162,3 +162,84 @@ const EditorPage = (): React.ReactElement => {
   const handleEditThumbnail = async (thumbnail: string | null): Promise<void> => {
     await updatePresentation({ ...presentation, thumbnail });
   };
+  const updateCurrentSlide = async (updatedSlide: Slide): Promise<void> => {
+    const newSlides = slides.map((s, i) => (i === slideIndex ? updatedSlide : s));
+    await updatePresentation({ ...presentation, slides: newSlides });
+  };
+
+  const handleAddText = async (values: {
+    width: number; height: number; content: string; fontSize: number; colour: string; fontFamily: string;
+  }): Promise<void> => {
+    const el: TextElement = {
+      id: generateId(), type: 'text', x: 0, y: 0,
+      width: values.width, height: values.height,
+      content: values.content, fontSize: values.fontSize,
+      colour: values.colour, fontFamily: values.fontFamily,
+      zIndex: Date.now(),
+    };
+    await updateCurrentSlide({ ...currentSlide, elements: [...currentSlide.elements, el] });
+  };
+
+  const handleAddImage = async (values: {
+    width: number; height: number; src: string; alt: string;
+  }): Promise<void> => {
+    const el: ImageElement = {
+      id: generateId(), type: 'image', x: 0, y: 0,
+      width: values.width, height: values.height,
+      src: values.src, alt: values.alt,
+      zIndex: Date.now(),
+    };
+    await updateCurrentSlide({ ...currentSlide, elements: [...currentSlide.elements, el] });
+  };
+
+  const handleAddVideo = async (values: {
+    width: number; height: number; url: string; autoPlay: boolean;
+  }): Promise<void> => {
+    const el: VideoElement = {
+      id: generateId(), type: 'video', x: 0, y: 0,
+      width: values.width, height: values.height,
+      url: values.url, autoPlay: values.autoPlay,
+      zIndex: Date.now(),
+    };
+    await updateCurrentSlide({ ...currentSlide, elements: [...currentSlide.elements, el] });
+  };
+
+  const handleAddCode = async (values: {
+    width: number; height: number; content: string; fontSize: number;
+  }): Promise<void> => {
+    const el: CodeElement = {
+      id: generateId(), type: 'code', x: 0, y: 0,
+      width: values.width, height: values.height,
+      content: values.content, fontSize: values.fontSize,
+      language: detectLanguage(values.content),
+      zIndex: Date.now(),
+    };
+    await updateCurrentSlide({ ...currentSlide, elements: [...currentSlide.elements, el] });
+  };
+
+  const handleDeleteElement = async (elId: string): Promise<void> => {
+    const newElements = currentSlide.elements.filter((e) => e.id !== elId);
+    await updateCurrentSlide({ ...currentSlide, elements: newElements });
+  };
+
+  const handleEditTextSave = async (
+    elId: string,
+    updates: { width: number; height: number; x: number; y: number; content: string; fontSize: number; colour: string; fontFamily: string; },
+  ): Promise<void> => {
+    const newElements = currentSlide.elements.map((e) =>
+      e.id === elId ? { ...e, ...updates } : e,
+    );
+    await updateCurrentSlide({ ...currentSlide, elements: newElements });
+    setEditingElement(null);
+  };
+
+  const handleEditImageSave = async (
+    elId: string,
+    updates: { width: number; height: number; x: number; y: number; src: string; alt: string; },
+  ): Promise<void> => {
+    const newElements = currentSlide.elements.map((e) =>
+      e.id === elId ? { ...e, ...updates } : e,
+    );
+    await updateCurrentSlide({ ...currentSlide, elements: newElements });
+    setEditingElement(null);
+  };
