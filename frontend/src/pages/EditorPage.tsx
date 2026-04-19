@@ -79,3 +79,86 @@ const EditorPage = (): React.ReactElement => {
   const presentation: Presentation | undefined = id ? store?.presentations[id] : undefined;
   const slides = presentation?.slides ?? [];
   const currentSlide: Slide | undefined = slides[slideIndex];
+
+  const goToSlide = (idx: number): void => {
+    navigate(`/presentation/${id ?? ''}/${idx + 1}`, { replace: true });
+  };
+
+  const handlePrev = (): void => {
+    if (slideIndex > 0) goToSlide(slideIndex - 1);
+  };
+
+  const handleNext = (): void => {
+    if (slideIndex < slides.length - 1) goToSlide(slideIndex + 1);
+  };
+
+  useKeyboardNav(handlePrev, handleNext);
+
+  // Early returns after all hooks
+  if (loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (!id || !presentation || !currentSlide) {
+    return (
+      <Box sx={{ p: 3 }}>
+        <Typography>Presentation not found.</Typography>
+        <Button onClick={() => navigate('/dashboard')}>Back to Dashboard</Button>
+      </Box>
+    );
+  }
+
+  const defaultBg = presentation.defaultBackground ?? DEFAULT_BACKGROUND;
+
+  const updatePresentation = async (updated: Presentation): Promise<void> => {
+    if (!store) return;
+    const newStore: PrestoStore = {
+      presentations: { ...store.presentations, [id]: updated },
+    };
+    await saveStore(newStore);
+  };
+
+  const handleLogout = async (): Promise<void> => {
+    if (token) {
+      try { await logout(token); } catch (_e) { /* ignore */ }
+    }
+    clearToken();
+    navigate('/');
+  };
+
+  const handleDeletePresentation = async (): Promise<void> => {
+    if (!store) return;
+    const { [id]: _removed, ...rest } = store.presentations;
+    await saveStore({ presentations: rest });
+    navigate('/dashboard');
+  };
+
+  const handleAddSlide = async (): Promise<void> => {
+    const newSlide: Slide = { id: generateId(), background: null, elements: [] };
+    const updated = { ...presentation, slides: [...slides, newSlide] };
+    await updatePresentation(updated);
+    goToSlide(slides.length);
+  };
+
+  const handleDeleteSlide = async (): Promise<void> => {
+    if (slides.length <= 1) {
+      showError('Cannot delete the only slide. Delete the presentation instead.');
+      return;
+    }
+    const newSlides = slides.filter((_, i) => i !== slideIndex);
+    const updated = { ...presentation, slides: newSlides };
+    await updatePresentation(updated);
+    goToSlide(Math.min(slideIndex, newSlides.length - 1));
+  };
+
+  const handleEditTitle = async (newTitle: string): Promise<void> => {
+    await updatePresentation({ ...presentation, name: newTitle });
+  };
+
+  const handleEditThumbnail = async (thumbnail: string | null): Promise<void> => {
+    await updatePresentation({ ...presentation, thumbnail });
+  };
