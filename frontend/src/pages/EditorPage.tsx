@@ -243,3 +243,99 @@ const EditorPage = (): React.ReactElement => {
     await updateCurrentSlide({ ...currentSlide, elements: newElements });
     setEditingElement(null);
   };
+  const handleEditVideoSave = async (
+    elId: string,
+    updates: { width: number; height: number; x: number; y: number; url: string; autoPlay: boolean; },
+  ): Promise<void> => {
+    const newElements = currentSlide.elements.map((e) =>
+      e.id === elId ? { ...e, ...updates } : e,
+    );
+    await updateCurrentSlide({ ...currentSlide, elements: newElements });
+    setEditingElement(null);
+  };
+
+  const handleEditCodeSave = async (
+    elId: string,
+    updates: { width: number; height: number; x: number; y: number; content: string; fontSize: number; },
+  ): Promise<void> => {
+    const newElements = currentSlide.elements.map((e) =>
+      e.id === elId && e.type === 'code'
+        ? { ...e, ...updates, language: detectLanguage(updates.content) }
+        : e,
+    );
+    await updateCurrentSlide({ ...currentSlide, elements: newElements });
+    setEditingElement(null);
+  };
+
+  const handleSaveTheme = async (
+    slideBg: BackgroundDef | null,
+    newDefaultBg: BackgroundDef,
+  ): Promise<void> => {
+    const updatedSlide = { ...currentSlide, background: slideBg };
+    const newSlides = slides.map((s, i) => (i === slideIndex ? updatedSlide : s));
+    await updatePresentation({
+      ...presentation,
+      slides: newSlides,
+      defaultBackground: newDefaultBg,
+    });
+  };
+
+  const wrapAsync = (fn: () => Promise<void>): void => {
+    fn().catch((err: unknown) => {
+      showError(err instanceof Error ? err.message : 'An error occurred');
+    });
+  };
+
+  return (
+    <Box sx={{ minHeight: '100vh', bgcolor: '#1a1a2e', display: 'flex', flexDirection: 'column' }}>
+      <NavBar onLogout={() => wrapAsync(handleLogout)}>
+        <Button
+          color="inherit"
+          startIcon={<ArrowBackIosNewIcon fontSize="small" />}
+          onClick={() => navigate('/dashboard')}
+          size="small"
+          aria-label="Back to dashboard"
+        >
+          Dashboard
+        </Button>
+      </NavBar>
+
+      {/* Title bar */}
+      <Box sx={{ bgcolor: '#16213e', px: 2, py: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Typography variant="h6" sx={{ color: 'white', flexGrow: 1 }}>
+          {presentation.name}
+        </Typography>
+        <Tooltip title="Edit Title">
+          <IconButton size="small" onClick={() => setEditTitleOpen(true)}
+            aria-label="Edit presentation title" data-testid="edit-title-btn"
+            sx={{ color: 'white' }}>
+            <EditIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Update Thumbnail">
+          <IconButton size="small" onClick={() => setEditThumbnailOpen(true)}
+            aria-label="Update thumbnail" sx={{ color: 'white' }}>
+            <PhotoIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Delete Presentation">
+          <IconButton color="error" size="small"
+            onClick={() => setDeletePresentationOpen(true)}
+            aria-label="Delete presentation" data-testid="delete-presentation-btn">
+            <DeleteIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      </Box>
+
+      <Box sx={{ display: 'flex', flexGrow: 1, overflow: 'hidden' }}>
+        {/* Toolbar */}
+        <Box sx={{
+          width: 60, bgcolor: '#0f3460',
+          display: 'flex', flexDirection: 'column', alignItems: 'center', py: 2, gap: 1,
+        }}>
+          <Tooltip title="Add Text" placement="right">
+            <IconButton sx={{ color: 'white' }} onClick={() => setAddTextOpen(true)}
+              aria-label="Add text element" data-testid="add-text-btn">
+              <TextFieldsIcon />
+            </IconButton>
+          </Tooltip>
