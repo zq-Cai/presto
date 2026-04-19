@@ -162,6 +162,7 @@ const EditorPage = (): React.ReactElement => {
   const handleEditThumbnail = async (thumbnail: string | null): Promise<void> => {
     await updatePresentation({ ...presentation, thumbnail });
   };
+
   const updateCurrentSlide = async (updatedSlide: Slide): Promise<void> => {
     const newSlides = slides.map((s, i) => (i === slideIndex ? updatedSlide : s));
     await updatePresentation({ ...presentation, slides: newSlides });
@@ -243,6 +244,7 @@ const EditorPage = (): React.ReactElement => {
     await updateCurrentSlide({ ...currentSlide, elements: newElements });
     setEditingElement(null);
   };
+
   const handleEditVideoSave = async (
     elId: string,
     updates: { width: number; height: number; x: number; y: number; url: string; autoPlay: boolean; },
@@ -427,6 +429,7 @@ const EditorPage = (): React.ReactElement => {
                 onDeleteElement={(elId) => wrapAsync(() => handleDeleteElement(elId))}
               />
             </Box>
+
             {slides.length > 1 && (
               <IconButton
                 onClick={handleNext}
@@ -541,6 +544,7 @@ const EditorPage = (): React.ReactElement => {
           onSave={(elId, updates) => wrapAsync(() => handleEditCodeSave(elId, updates))}
         />
       )}
+
       {themeOpen && (
         <ThemePickerModal
           key={`theme-${currentSlide.id}`}
