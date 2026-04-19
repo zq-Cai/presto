@@ -339,3 +339,91 @@ const EditorPage = (): React.ReactElement => {
               <TextFieldsIcon />
             </IconButton>
           </Tooltip>
+          <Tooltip title="Add Image" placement="right">
+            <IconButton sx={{ color: 'white' }} onClick={() => setAddImageOpen(true)}
+              aria-label="Add image element">
+              <ImageIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Add Video" placement="right">
+            <IconButton sx={{ color: 'white' }} onClick={() => setAddVideoOpen(true)}
+              aria-label="Add video element">
+              <VideoLibraryIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Add Code" placement="right">
+            <IconButton sx={{ color: 'white' }} onClick={() => setAddCodeOpen(true)}
+              aria-label="Add code element">
+              <CodeIcon />
+            </IconButton>
+          </Tooltip>
+          <Divider sx={{ bgcolor: 'rgba(255,255,255,0.2)', width: '80%', my: 1 }} />
+          <Tooltip title="Theme & Background" placement="right">
+            <IconButton sx={{ color: 'white' }} onClick={() => setThemeOpen(true)}
+              aria-label="Open theme picker">
+              <PaletteIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Slide Control Panel" placement="right">
+            <IconButton sx={{ color: 'white' }} onClick={() => setSlidePanelOpen(true)}
+              aria-label="Open slide control panel">
+              <ViewListIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Preview" placement="right">
+            <IconButton sx={{ color: 'white' }}
+              onClick={() => window.open(`/preview/${id}/${slideIndex + 1}`, '_blank', 'noreferrer')}
+              aria-label="Preview presentation">
+              <PreviewIcon />
+            </IconButton>
+          </Tooltip>
+        </Box>
+
+        {/* Main slide area */}
+        <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', p: 2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+            <Button variant="contained" size="small" startIcon={<AddIcon />}
+              onClick={() => wrapAsync(handleAddSlide)}
+              aria-label="Add new slide" data-testid="add-slide-btn">
+              Add Slide
+            </Button>
+            <Button variant="outlined" size="small" color="error" startIcon={<DeleteIcon />}
+              onClick={() => {
+                if (slides.length <= 1) {
+                  showError('Cannot delete the only slide. Delete the presentation instead.');
+                } else {
+                  setDeleteSlideOpen(true);
+                }
+              }}
+              aria-label="Delete current slide">
+              Delete Slide
+            </Button>
+          </Box>
+
+          <Box sx={{ position: 'relative', flexGrow: 1, display: 'flex', alignItems: 'center' }}>
+            {slides.length > 1 && (
+              <IconButton
+                onClick={handlePrev}
+                disabled={slideIndex === 0}
+                aria-label="Previous slide"
+                data-testid="prev-slide-btn"
+                sx={{
+                  position: 'absolute', left: -8, zIndex: 10,
+                  bgcolor: 'white', '&:hover': { bgcolor: 'grey.100' },
+                  '&.Mui-disabled': { bgcolor: 'grey.300', opacity: 0.5 },
+                }}
+              >
+                <ArrowBackIosNewIcon />
+              </IconButton>
+            )}
+
+            <Box sx={{ width: '100%', maxWidth: 900, mx: 'auto' }}>
+              <SlideCanvas
+                slide={currentSlide}
+                slideNumber={slideIndex + 1}
+                defaultBackground={defaultBg}
+                isPreview={false}
+                onDoubleClick={(el) => setEditingElement(el)}
+                onDeleteElement={(elId) => wrapAsync(() => handleDeleteElement(elId))}
+              />
+            </Box>
