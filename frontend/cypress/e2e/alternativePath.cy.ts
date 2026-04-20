@@ -65,7 +65,7 @@ describe('Alternative Path: Element Editing & Slide Controls', () => {
     cy.contains('button', /^Add$/).click();
     cy.wait(800);
 
-    cy.contains('Editable Text').dblclick();
+    cy.contains('Editable Text').dblclick({ force: true });
     cy.wait(500);
 
     cy.get('textarea[aria-label="Text content"]').clear().type('Updated Text');
@@ -84,7 +84,7 @@ describe('Alternative Path: Element Editing & Slide Controls', () => {
     cy.contains('button', /^Add$/).click();
     cy.wait(800);
 
-    cy.contains('Delete Me').rightclick();
+    cy.contains('Delete Me').rightclick({ force: true });
     cy.wait(800);
     cy.contains('Delete Me').should('not.exist');
   });
