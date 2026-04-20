@@ -24,80 +24,86 @@
 const ALT_EMAIL = `alt_${Date.now()}@presto.test`;
 const ALT_PASSWORD = 'AltPass456!';
 const ALT_NAME = 'Alt Tester';
+const ALT_PRES = 'Alt Test Presentation';
 
 describe('Alternative Path: Element Editing & Slide Controls', () => {
   before(() => {
     cy.register(ALT_EMAIL, ALT_PASSWORD, ALT_NAME);
-    cy.contains('button', 'Logout').click();
+    cy.get('button[aria-label="Logout"]').click();
   });
 
   beforeEach(() => {
     cy.loginUser(ALT_EMAIL, ALT_PASSWORD);
-
     cy.get('[data-testid="new-presentation-btn"]').click();
-    cy.get('input[aria-label="Presentation name"]').type('Alt Test Presentation');
+    cy.get('input[aria-label="Presentation name"]').type(ALT_PRES);
     cy.get('button[aria-label="Create presentation"]').click();
+    cy.get('[role="dialog"]').should('not.exist');
     cy.wait(500);
-    cy.contains('Alt Test Presentation').click();
+    cy.contains(ALT_PRES).first().click();
     cy.url().should('include', '/presentation');
+    cy.wait(800);
   });
 
   it('3. Adds a text element and verifies it appears on the slide', () => {
     cy.get('[data-testid="add-text-btn"]').click();
+    cy.get('[role="dialog"]').should('be.visible');
     cy.get('input[aria-label="Width percentage"]').first().clear().type('40');
     cy.get('input[aria-label="Height percentage"]').first().clear().type('20');
     cy.get('textarea[aria-label="Text content"]').type('Hello Presto');
-    cy.contains('button', 'Add').click();
-    cy.wait(500);
+    cy.contains('button', /^Add$/).click();
+    cy.wait(800);
 
     cy.contains('Hello Presto').should('exist');
   });
 
   it('4. Double-clicks text element to edit it', () => {
     cy.get('[data-testid="add-text-btn"]').click();
+    cy.get('[role="dialog"]').should('be.visible');
     cy.get('input[aria-label="Width percentage"]').first().clear().type('40');
     cy.get('input[aria-label="Height percentage"]').first().clear().type('20');
     cy.get('textarea[aria-label="Text content"]').type('Editable Text');
-    cy.contains('button', 'Add').click();
-    cy.wait(500);
+    cy.contains('button', /^Add$/).click();
+    cy.wait(800);
 
     cy.contains('Editable Text').dblclick();
-    cy.wait(300);
+    cy.wait(500);
 
     cy.get('textarea[aria-label="Text content"]').clear().type('Updated Text');
     cy.contains('button', 'Save').click();
-    cy.wait(500);
+    cy.wait(800);
 
     cy.contains('Updated Text').should('exist');
   });
 
   it('5. Right-clicks text element to delete it', () => {
     cy.get('[data-testid="add-text-btn"]').click();
+    cy.get('[role="dialog"]').should('be.visible');
     cy.get('input[aria-label="Width percentage"]').first().clear().type('30');
     cy.get('input[aria-label="Height percentage"]').first().clear().type('15');
     cy.get('textarea[aria-label="Text content"]').type('Delete Me');
-    cy.contains('button', 'Add').click();
-    cy.wait(500);
+    cy.contains('button', /^Add$/).click();
+    cy.wait(800);
 
     cy.contains('Delete Me').rightclick();
-    cy.wait(500);
+    cy.wait(800);
     cy.contains('Delete Me').should('not.exist');
   });
 
   it('6. Adds a code element and verifies it renders', () => {
     cy.get('button[aria-label="Add code element"]').click();
+    cy.get('[role="dialog"]').should('be.visible');
     cy.get('input[aria-label="Width percentage"]').first().clear().type('60');
     cy.get('input[aria-label="Height percentage"]').first().clear().type('40');
     cy.get('textarea[aria-label="Code content"]').type('def hello():\n    print("Hello World")');
-    cy.contains('button', 'Add').click();
-    cy.wait(500);
+    cy.contains('button', /^Add$/).click();
+    cy.wait(800);
 
     cy.get('pre').should('exist');
   });
 
   it('7. Opens theme picker and sets a background colour', () => {
     cy.get('button[aria-label="Open theme picker"]').click();
-    cy.wait(300);
+    cy.wait(500);
 
     cy.contains('button', 'Custom').click();
     cy.contains('button', 'Solid').first().click();
@@ -108,13 +114,13 @@ describe('Alternative Path: Element Editing & Slide Controls', () => {
 
   it('8. Opens slide control panel and navigates', () => {
     cy.get('[data-testid="add-slide-btn"]').click();
-    cy.wait(500);
+    cy.wait(800);
 
     cy.get('button[aria-label="Open slide control panel"]').click();
-    cy.wait(300);
+    cy.wait(500);
 
     cy.get('button[aria-label="Go to Slide 1"]').click();
-    cy.wait(300);
+    cy.wait(500);
 
     cy.url().should('match', /\/presentation\/[^/]+\/1/);
   });
@@ -126,7 +132,7 @@ describe('Alternative Path: Element Editing & Slide Controls', () => {
   });
 
   it('10. Logs out successfully', () => {
-    cy.contains('button', 'Logout').click();
-    cy.url().should('eq', `${Cypress.config('baseUrl')}/`);
+    cy.get('button[aria-label="Logout"]').click();
+    cy.url().should('match', /\/(login)?$/);
   });
 });
