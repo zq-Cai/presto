@@ -123,11 +123,11 @@ const EditorPage = (): React.ReactElement => {
   };
 
   const handleLogout = async (): Promise<void> => {
+    navigate('/');
     if (token) {
       try { await logout(token); } catch (_e) { /* ignore */ }
     }
     clearToken();
-    navigate('/');
   };
 
   const handleDeletePresentation = async (): Promise<void> => {
@@ -383,7 +383,7 @@ const EditorPage = (): React.ReactElement => {
           </Tooltip>
           <Tooltip title="Preview" placement="right">
             <IconButton sx={{ color: 'white' }}
-              onClick={() => window.open(`/preview/${id}/${slideIndex + 1}`, '_blank', 'noreferrer')}
+              onClick={() => navigate(`/preview/${id}/${slideIndex + 1}`)}
               aria-label="Preview presentation">
               <PreviewIcon />
             </IconButton>

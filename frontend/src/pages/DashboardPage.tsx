@@ -25,6 +25,7 @@ const DashboardPage = (): React.ReactElement => {
   const [createOpen, setCreateOpen] = useState(false);
 
   const handleLogout = async (): Promise<void> => {
+    navigate('/');
     if (token) {
       try {
         await logout(token);
@@ -33,7 +34,6 @@ const DashboardPage = (): React.ReactElement => {
       }
     }
     clearToken();
-    navigate('/');
   };
 
   const handleCreate = async (
