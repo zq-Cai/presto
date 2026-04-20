@@ -168,11 +168,17 @@ const EditorPage = (): React.ReactElement => {
     await updatePresentation({ ...presentation, slides: newSlides });
   };
 
+  const centred = (w: number, h: number): { x: number; y: number } => ({
+    x: Math.max(0, (100 - w) / 2),
+    y: Math.max(0, (100 - h) / 2),
+  });
+
   const handleAddText = async (values: {
     width: number; height: number; content: string; fontSize: number; colour: string; fontFamily: string;
   }): Promise<void> => {
+    const { x, y } = centred(values.width, values.height);
     const el: TextElement = {
-      id: generateId(), type: 'text', x: 0, y: 0,
+      id: generateId(), type: 'text', x, y,
       width: values.width, height: values.height,
       content: values.content, fontSize: values.fontSize,
       colour: values.colour, fontFamily: values.fontFamily,
@@ -184,8 +190,9 @@ const EditorPage = (): React.ReactElement => {
   const handleAddImage = async (values: {
     width: number; height: number; src: string; alt: string;
   }): Promise<void> => {
+    const { x, y } = centred(values.width, values.height);
     const el: ImageElement = {
-      id: generateId(), type: 'image', x: 0, y: 0,
+      id: generateId(), type: 'image', x, y,
       width: values.width, height: values.height,
       src: values.src, alt: values.alt,
       zIndex: Date.now(),
@@ -196,8 +203,9 @@ const EditorPage = (): React.ReactElement => {
   const handleAddVideo = async (values: {
     width: number; height: number; url: string; autoPlay: boolean;
   }): Promise<void> => {
+    const { x, y } = centred(values.width, values.height);
     const el: VideoElement = {
-      id: generateId(), type: 'video', x: 0, y: 0,
+      id: generateId(), type: 'video', x, y,
       width: values.width, height: values.height,
       url: values.url, autoPlay: values.autoPlay,
       zIndex: Date.now(),
@@ -208,8 +216,9 @@ const EditorPage = (): React.ReactElement => {
   const handleAddCode = async (values: {
     width: number; height: number; content: string; fontSize: number;
   }): Promise<void> => {
+    const { x, y } = centred(values.width, values.height);
     const el: CodeElement = {
-      id: generateId(), type: 'code', x: 0, y: 0,
+      id: generateId(), type: 'code', x, y,
       width: values.width, height: values.height,
       content: values.content, fontSize: values.fontSize,
       language: detectLanguage(values.content),
