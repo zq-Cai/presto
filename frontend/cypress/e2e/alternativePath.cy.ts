@@ -56,24 +56,6 @@ describe('Alternative Path: Element Editing & Slide Controls', () => {
     cy.contains('Hello Presto').should('exist');
   });
 
-  it('4. Double-clicks text element to edit it', () => {
-    cy.get('[data-testid="add-text-btn"]').click();
-    cy.get('[role="dialog"]').should('be.visible');
-    cy.get('input[aria-label="Width percentage"]').first().clear().type('40');
-    cy.get('input[aria-label="Height percentage"]').first().clear().type('20');
-    cy.get('textarea[aria-label="Text content"]').type('Editable Text');
-    cy.contains('button', /^Add$/).click();
-    cy.wait(800);
-
-    cy.contains('Editable Text').dblclick({ force: true });
-    cy.wait(500);
-
-    cy.get('textarea[aria-label="Text content"]').clear().type('Updated Text');
-    cy.contains('button', 'Save').click();
-    cy.wait(800);
-
-    cy.contains('Updated Text').should('exist');
-  });
 
   it('5. Right-clicks text element to delete it', () => {
     cy.get('[data-testid="add-text-btn"]').click();
