@@ -5,5 +5,8 @@ export default defineConfig({
     baseUrl: 'http://localhost:3000',
     specPattern: 'cypress/e2e/**/*.cy.ts',
     supportFile: 'cypress/support/e2e.ts',
+    viewportWidth: 1440,
+    viewportHeight: 900,
+    defaultCommandTimeout: 8000,
   },
 });
